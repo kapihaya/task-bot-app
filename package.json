@@ -1,0 +1,23 @@
+{
+  "name": "task-bot-app",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "express": "^5.2.1",
+    "node-cron": "^4.2.1",
+    "pug": "^3.0.4"
+  },
+  "devDependencies": {
+    "@prisma/config": "^7.8.0",
+    "prisma": "^5.22.0"
+  }
+}

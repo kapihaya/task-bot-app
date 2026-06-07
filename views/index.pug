@@ -1,0 +1,89 @@
+doctype html
+html(lang="ja")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title 学習・タスク管理通知アプリ
+    style.
+      body { font-family: sans-serif; background: #f0f2f5; padding: 20px; }
+      .container { max-width: 500px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin: 0 auto; }
+      h1 { font-size: 20px; margin-bottom: 20px; text-align: center; }
+      .form-group { display: flex; gap: 10px; margin-bottom: 20px; }
+      input, select, button { padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+      input { flex: 1; }
+      button { background: #007bff; color: white; border: none; cursor: pointer; }
+      button:hover { background: #0056b3; }
+      ul { list-style: none; padding: 0; }
+      li { background: #f8f9fa; padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+      .category { font-size: 12px; background: #e9ecef; padding: 2px 6px; border-radius: 4px; color: #666; }
+body
+    .container
+      h1 📝 学習・タスク管理 
+      
+      //- タスク入力フォーム
+      .form-group
+        input#taskTitle(type="text" placeholder="タスクを入力")
+        select#taskCategory
+          option(value="大学") 大学
+          option(value="趣味") 趣味
+          option(value="開発") 開発
+        button(onclick="addTask()") 追加
+
+      //- タスク一覧表示場所
+      ul#taskList
+
+    script.
+      const API_URL = 'http://localhost:3000/tasks';
+
+      window.onload = loadTasks;
+
+      // タスク一覧を取得して画面に描画（完了ボタン付き）
+      async function loadTasks() {
+          const res = await fetch(API_URL);
+          const tasks = await res.json();
+          
+          const taskList = document.getElementById('taskList');
+          taskList.innerHTML = '';
+
+          tasks.forEach(task => {
+              const li = document.createElement('li');
+              li.innerHTML = `
+                  <div>
+                      <span>${task.title}</span>
+                      <span class="category" style="margin-left: 10px;">${task.category}</span>
+                  </div>
+                  <button onclick="completeTask(${task.id})" style="background: #28a745; padding: 5px 10px; font-size: 12px;">完了</button>
+              `;
+              taskList.appendChild(li);
+          });
+      }
+
+      // タスクを追加する関数
+      async function addTask() {
+          const titleInput = document.getElementById('taskTitle');
+          const categoryInput = document.getElementById('taskCategory');
+
+          if (!titleInput.value) return alert('タスク名を入力してください！');
+
+          await fetch(API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                  title: titleInput.value,
+                  category: categoryInput.value
+              })
+          });
+
+          titleInput.value = '';
+          loadTasks();
+      }
+
+      // 「完了」ボタンが押されたときにサーバーの更新APIを叩く関数
+      async function completeTask(id) {
+          await fetch(`http://localhost:3000/tasks/${id}/complete`, {
+              method: 'PATCH'
+          });
+
+          // 画面を更新して、完了したタスクを一覧から消す
+          loadTasks();
+      }
